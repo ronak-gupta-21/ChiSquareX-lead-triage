@@ -41,7 +41,7 @@ async def extract_lead_data(raw_text: str, source: str) -> Tuple[ExtractedLead, 
             # Run synchronous SDK call in thread pool so FastAPI event loop stays non-blocking
             response = await asyncio.to_thread(
                 client.models.generate_content,
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_PROMPT,
