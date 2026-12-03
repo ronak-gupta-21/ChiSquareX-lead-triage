@@ -12,6 +12,14 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+import sys
+from pathlib import Path
+
+# Ensure project root is in sys.path on Vercel serverless runtime
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
 from app.database import Base, engine, get_db, SessionLocal
 from app.models import Lead
 from app.schemas import (
@@ -31,12 +39,13 @@ from app.services.webhook import (
     set_webhook_url,
 )
 
-# Ensure database tables exist on startup
-Base.metadata.create_all(bind=engine)
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as e:
+    print(f"DB startup warning: {e}")
 
 app = FastAPI(title="ChiSquareX Lead Intake & Triage Pipeline")
-templates = Jinja2Templates(directory="app/templates")
-
+templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent / "templates"))
 
 # Return clean 400 Bad Request (instead of FastAPI's default 422) for invalid /api/ingest payloads
 @app.exception_handler(RequestValidationError)
@@ -188,7 +197,7 @@ async def process_single_lead(
 
 @app.get("/")
 def serve_dashboard(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html")
 
 
 # -------------------- PUBLIC WEBHOOK & INGESTION ENDPOINTS --------------------
