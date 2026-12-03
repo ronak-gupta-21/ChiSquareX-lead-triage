@@ -13,7 +13,7 @@ def route_lead(
     if extracted.intent == "SPAM":
         return "REJECTED", "Classified as SPAM or unsolicited/non-actionable message."
 
-    if extracted.intent == "UNKNOWN" and extracted.confidence_score < 0.4 and not extracted.email:
+    if extracted.intent == "UNKNOWN" and extracted.confidence_score < 0.4 and not extracted.email and "Automated extraction failed" not in (extracted.summary or ""):
         return "REJECTED", "No actionable business request or contact details detected."
 
     # Check presence of contact info
