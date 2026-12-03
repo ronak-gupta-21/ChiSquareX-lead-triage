@@ -4,10 +4,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import app.database, app.models, app.schemas, app.services.enrichment, app.services.llm, app.services.triage, app.services.webhook
-from fastapi import Request
-from app.main import app, index
+from app.main import app as fastapi_app
 
-@app.get("/api/index")
-@app.get("/api/index/")
-async def vercel_root(request: Request):
-    return await index(request)
+async def app(scope, receive, send):
+    path = scope.get("path", "")
+    if path.startswith("/python"):
+        scope["path"] = path[len("/python"):] or "/"
+    await fastapi_app(scope, receive, send)
