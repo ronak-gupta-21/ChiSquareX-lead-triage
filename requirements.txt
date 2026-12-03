@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+psycopg[binary]
+google-genai
+dnspython
+httpx
+beautifulsoup4
+python-multipart
+jinja2
+python-dotenv
