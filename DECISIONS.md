@@ -1,22 +1,22 @@
-# Architecture & Design Decisions
+# Architecture & Engineering Decisions
 
-## 1. System Architecture
-FastAPI backend deployed as a Vercel Python serverless function backed by Neon PostgreSQL. Each lead flows through a deterministic four-stage pipeline (ingestion + deduplication -> LLM extraction -> live DNS/HTTP enrichment -> rule-based triage + outbound webhook), with every step recorded in a JSON `audit_trace`.
+## Architecture Overview
+I built the pipeline on FastAPI + Neon PostgreSQL and deployed it as a single Vercel Python serverless function (`api/index.py`). Every inbound lead runs through four explicit stages: ingestion/deduplication -> Gemini structured extraction -> live DNS MX & HTTP website enrichment -> deterministic routing (`triage.py`). Every step logs a timestamped entry to `audit_trace` so reviewers can see exactly why a lead was qualified, held, or rejected.
 
-## 2. Batch CSV Concurrency & Rate Limits
-Bulk CSV uploads use `asyncio.Semaphore(3)` to cap concurrent LLM and DNS/HTTP requests at 3 workers, preventing free-tier 429 rate-limit spikes and Vercel function timeouts. Each row is isolated in a `try/except` block so malformed rows or missing `raw_text` return per-row error reports without aborting the batch.
+## 1. Batch CSV Concurrency & Rate Limits
+Free-tier Gemini and live DNS/HTTP checks fail or time out if 50 rows fire simultaneously. In the CSV upload handler, I capped concurrency at 3 workers (`asyncio.Semaphore(3)`). Each row runs inside its own `try/except` block—if a row is missing `raw_text` or has malformed columns, the pipeline records a row-level error and keeps processing the remaining rows instead of aborting the upload.
 
-## 3. Deduplication Strategy
-Before invoking the LLM, the ingestion layer checks for an existing record matching `external_id` (if provided) or normalized `raw_text` across UI, CSV, and webhook submissions. Duplicates append a `DEDUPLICATED` entry to the existing lead `audit_trace` and return the cached result instead of wasting LLM tokens or firing duplicate outbound webhooks.
+## 2. Deduplication Strategy
+To stop duplicate submissions from burning LLM quota or firing duplicate webhooks, the ingestion layer checks Neon before calling Gemini. If `external_id` is supplied, it matches on that; otherwise it matches on normalized `raw_text`. Duplicates append a `DEDUPLICATED` event to the existing lead's `audit_trace` and return the stored record with `is_duplicate: true`.
 
-## 4. LLM Reliability
-Extracted outputs are enforced via Pydantic schemas with strict enums and `null` defaults for missing fields. Transient JSON or provider errors trigger a 2-attempt retry; if both fail, the pipeline emits a low-confidence `UNKNOWN` fallback that triage explicitly routes to `NEEDS_REVIEW` so no lead is ever dropped or silently rejected.
+## 3. LLM Reliability
+I validate every Gemini response against a strict Pydantic schema (`ExtractedLead`) with explicit enums and `null` defaults for missing fields. If Gemini returns malformed JSON or hits a transient `503`/`429`, the service retries once. If it still fails, it falls back to `intent="UNKNOWN"` with `confidence_score=0` and routes to `NEEDS_REVIEW`—never dropping a lead or auto-rejecting it on an API outage.
 
-## 5. API Security & Input Hardening
-- **Secrets:** All API keys and DB credentials live strictly in server environment variables (`.env` isolated from Git).
-- **Validation:** `RequestValidationError` is normalized to `400 Bad Request` when `raw_text` is missing, empty, or non-string.
-- **SSRF Guard:** Before fetching any inferred company domain, `_is_safe_public_domain` resolves DNS and blocks loopback, private (RFC1918), link-local, and reserved IP ranges under a 5s HTTP timeout.
+## 4. API Security & Input Hardening
+- **Secrets:** `DATABASE_URL` and `GEMINI_API_KEY` stay strictly in Vercel environment variables (`.env` is gitignored).
+- **Payload Validation:** FastAPI validation errors on `/api/ingest` are normalized to `400 Bad Request` with clear JSON error details whenever `raw_text` is missing, empty, or non-string.
+- **SSRF Protection:** Before fetching an inferred company domain, `_is_safe_public_domain()` resolves DNS and blocks loopback, RFC1918 private, link-local, and reserved IP ranges, with a strict `5.0s` `httpx` timeout.
 
-## 6. Real Bug Fixed & Next 2-Week Hardening
-- **Bug Fixed:** On Vercel, rewriting `/(.*)` to `/python/$1` caused `404` errors on subpaths like `/api/ingest` before invoking the single-file `api/index.py` function. Fixed by rewriting to `/python?__path=$1` and restoring `scope["path"]` inside the ASGI wrapper, then updating `triage.py` so LLM fallback failures route to `NEEDS_REVIEW` instead of `REJECTED`.
-- **Next 2 Weeks:** Move bulk CSV processing to a queue-worker architecture (Inngest/QStash) for 10,000+ rows, add HMAC signatures to outbound webhooks, and introduce role-based reviewer auth for internal ops teams.
+## Real Bug Encountered & Next 2-Week Plan
+- **Bug Fixed:** On Vercel, rewriting `/(.*)` to `/python/$1` caused all subpaths (`/api/ingest`, `/api/leads`) to fail with `404` before reaching `api/index.py`. I fixed this by rewriting to `/python?__path=$1` and restoring `scope["path"]` inside the ASGI wrapper. I also caught a logic bug where LLM fallback errors had `intent="UNKNOWN"` and `email=None`, causing `triage.py` to classify them as `REJECTED` instead of `NEEDS_REVIEW`; adding an explicit check for automated extraction failures fixed this.
+- **With 2 More Weeks:** I would move bulk CSV processing off synchronous request handlers onto a background queue (Inngest or QStash) to handle 10k+ row files, sign outbound webhook payloads with an HMAC header, and add role-based auth for internal reviewers.
