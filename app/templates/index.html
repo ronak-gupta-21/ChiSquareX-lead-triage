@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChiSquareX — Messy Lead Intake & Triage Pipeline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">FDE PIPELINE</span>
+          <h1 class="text-xl font-bold tracking-tight text-white">Lead Intake & Triage Engine</h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">LLM Extraction • Live DNS/HTTP Enrichment • Deterministic Routing • Webhook Delivery</p>
+      </div>
+
+      <!-- Configurable Outbound Webhook -->
+      <div class="flex items-center gap-2">
+        <input
+          id="webhookUrlInput"
+          type="url"
+          placeholder="Outbound Webhook URL (e.g. https://webhook.site/...)"
+          class="w-72 sm:w-80 px-3 py-1.5 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+        />
+        <button
+          onclick="saveWebhookUrl()"
+          class="px-3 py-1.5 text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition"
+        >
+          Save URL
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Ingestion Row: Single Lead + Bulk CSV -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Single Lead Form (2 cols) -->
+      <section class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-white">1. Single-Lead Ingestion</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="loadSample(1)" class="text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">
+              Sample 1: High-Intent B2B
+            </button>
+            <button type="button" onclick="loadSample(2)" class="text-xs px-2.5 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
+              Sample 2: Free Email / Review
+            </button>
+            <button type="button" onclick="loadSample(3)" class="text-xs px-2.5 py-1 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25">
+              Sample 3: Spam / Reject
+            </button>
+          </div>
+        </div>
+
+        <form id="singleLeadForm" onsubmit="submitSingleLead(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Channel Source</label>
+              <select id="leadSource" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-indigo-500">
+                <option value="email">email</option>
+                <option value="form">form</option>
+                <option value="dm">dm</option>
+                <option value="transcript">transcript</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Optional External ID</label>
+              <input id="leadExternalId" type="text" placeholder="e.g. CRM-1042" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Unstructured Lead Message (raw_text)</label>
+            <textarea id="leadRawText" rows="3" required placeholder="Paste messy email, DM, contact form submission, or call transcript..." class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span id="singleStatusMsg" class="text-xs text-slate-400"></span>
+            <button id="singleSubmitBtn" type="submit" class="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg transition">
+              Ingest & Triage Lead
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Bulk CSV Upload (1 col) -->
+      <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <h2 class="text-base font-semibold text-white">2. Bulk CSV Upload</h2>
+          <p class="text-xs text-slate-400">
+            Required headers: <code class="text-indigo-300">source, raw_text</code> (optional: <code class="text-indigo-300">external_id</code>). Processed with rate-limited concurrency (max 3 workers).
+          </p>
+          <input id="csvFileInput" type="file" accept=".csv" class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-indigo-300 hover:file:bg-slate-700 cursor-pointer pt-2" />
+        </div>
+
+        <div id="csvResultBox" class="hidden text-xs bg-slate-950 border border-slate-800 rounded-lg p-3 max-h-32 overflow-y-auto space-y-1"></div>
+
+        <button id="csvUploadBtn" onclick="uploadCsv()" class="w-full py-2 text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg transition">
+          Process CSV Batch
+        </button>
+      </section>
+    </div>
+
+    <!-- Triage Queue Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-1.5" id="filterTabs">
+          <button onclick="setFilter('ALL')" data-status="ALL" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white">All</button>
+          <button onclick="setFilter('AUTO_QUALIFIED')" data-status="AUTO_QUALIFIED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Auto-Qualified</button>
+          <button onclick="setFilter('NEEDS_REVIEW')" data-status="NEEDS_REVIEW" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Needs Review</button>
+          <button onclick="setFilter('APPROVED')" data-status="APPROVED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Approved</button>
+          <button onclick="setFilter('REJECTED')" data-status="REJECTED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Rejected</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="fetchLeads()" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700">
+            Refresh
+          </button>
+          <button onclick="exportCsv()" class="px-3 py-1.5 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Contact / Company</th>
+              <th class="px-4 py-3">Intent & Urgency</th>
+              <th class="px-4 py-3">Enrichment</th>
+              <th class="px-4 py-3">Confidence</th>
+              <th class="px-4 py-3">Webhook</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody" class="divide-y divide-slate-800">
+            <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Loading leads...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Audit Trace & Human Review Modal -->
+  <div id="leadModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modalStatusBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded"></span>
+            <span id="modalLeadId" class="text-xs text-slate-400 font-mono"></span>
+          </div>
+          <p id="modalRoutingReason" class="text-sm text-slate-300 mt-1.5"></p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- Raw Input -->
+      <div>
+        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Raw Unstructured Input</h3>
+        <pre id="modalRawText" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 whitespace-pre-wrap font-mono"></pre>
+      </div>
+
+      <!-- Editable Extracted Fields -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-3 bg-slate-950/60 border border-slate-800 p-4 rounded-xl">
+          <h3 class="text-xs uppercase tracking-wider text-indigo-400 font-semibold">Extracted Fields (Editable for Review)</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="text-slate-400">Contact Name</label>
+              <input id="editContactName" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400">Email</label>
+              <input id="editEmail" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400">Company Name</label>
+              <input id="editCompanyName" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400">Company Domain</label>
+              <input id="editCompanyDomain" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400">Intent</label>
+              <select id="editIntent" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white">
+                <option value="SALES">SALES</option>
+                <option value="PARTNERSHIP">PARTNERSHIP</option>
+                <option value="SUPPORT">SUPPORT</option>
+                <option value="SPAM">SPAM</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-400">Urgency</label>
+              <select id="editUrgency" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white">
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label class="text-slate-400">Budget</label>
+              <input id="editBudget" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+            </div>
+            <div class="col-span-2">
+              <label class="text-slate-400">Summary</label>
+              <textarea id="editSummary" rows="2" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white"></textarea>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-2">
+            <button onclick="submitReview('APPROVE')" class="flex-1 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg">
+              Approve & Send Webhook
+            </button>
+            <button onclick="submitReview('REJECT')" class="flex-1 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white rounded-lg">
+              Reject Lead
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Enrichment + Outbound Webhook + Execution Trace -->
+        <div class="space-y-3">
+          <div class="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
+            <h3 class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Live External Enrichment</h3>
+            <pre id="modalEnrichmentJson" class="text-xs text-slate-300 font-mono whitespace-pre-wrap overflow-x-auto"></pre>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Outbound Webhook Delivery</h3>
+              <button onclick="retryWebhook()" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-white">
+                Retry Webhook
+              </button>
+            </div>
+            <p id="modalWebhookStatus" class="text-xs font-mono text-slate-200"></p>
+            <pre id="modalWebhookResp" class="text-xs text-slate-400 font-mono whitespace-pre-wrap max-h-20 overflow-y-auto"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Execution Audit Log -->
+      <div>
+        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Pipeline Execution Audit Trace</h3>
+        <div id="modalAuditTrace" class="space-y-1.5 text-xs font-mono bg-slate-950 border border-slate-800 rounded-xl p-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentFilter = 'ALL';
+    let allLeads = [];
+    let activeLeadId = null;
+
+    const SAMPLES = {
+      1: {
+        source: 'email',
+        raw_text: "fwd: hi!! got your contact from a friend. we run a 40-person logistics startup called FreightPulse (freightpulse.com) and our ops team is drowning in manual whatsapp orders. can we hop on a call this week? need to fix this before Q1. - Neha, neha@freightpulse.com"
+      },
+      2: {
+        source: 'dm',
+        raw_text: "hey do u guys build custom ai agents? we might need one for our clinic soon, let me know pricing. reach me at doc.rahul99@gmail.com"
+      },
+      3: {
+        source: 'form',
+        raw_text: "BUY CHEAP FOLLOWERS NOW CLICK HERE!!!"
+      }
+    };
+
+    function loadSample(num) {
+      document.getElementById('leadSource').value = SAMPLES[num].source;
+      document.getElementById('leadRawText').value = SAMPLES[num].raw_text;
+    }
+
+    async function loadWebhookSetting() {
+      const res = await fetch('/api/settings/webhook');
+      const data = await res.json();
+      document.getElementById('webhookUrlInput').value = data.webhook_url || '';
+    }
+
+    async function saveWebhookUrl() {
+      const url = document.getElementById('webhookUrlInput').value;
+      await fetch('/api/settings/webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ webhook_url: url })
+      });
+      alert('Outbound webhook URL saved!');
+    }
+
+    async function submitSingleLead(e) {
+      e.preventDefault();
+      const btn = document.getElementById('singleSubmitBtn');
+      const msg = document.getElementById('singleStatusMsg');
+      btn.disabled = true;
+      msg.textContent = 'Running LLM extraction + live DNS/HTTP enrichment...';
+
+      try {
+        const res = await fetch('/api/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source: document.getElementById('leadSource').value,
+            external_id: document.getElementById('leadExternalId').value || null,
+            raw_text: document.getElementById('leadRawText').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.textContent = `Error: ${data.error || 'Failed to ingest'}`;
+        } else {
+          msg.textContent = `Done! Routed as ${data.status}${data.is_duplicate ? ' (Duplicate skipped)' : ''}`;
+          document.getElementById('leadRawText').value = '';
+          document.getElementById('leadExternalId').value = '';
+          await fetchLeads();
+        }
+      } catch (err) {
+        msg.textContent = 'Network error while submitting lead.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function uploadCsv() {
+      const fileInput = document.getElementById('csvFileInput');
+      if (!fileInput.files.length) {
+        alert('Please select a .csv file first.');
+        return;
+      }
+      const btn = document.getElementById('csvUploadBtn');
+      const box = document.getElementById('csvResultBox');
+      btn.disabled = true;
+      btn.textContent = 'Processing CSV...';
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="text-slate-400">Uploading and running rate-limited pipeline...</div>';
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+
+      try {
+        const res = await fetch('/api/ingest/csv', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          box.innerHTML = `<div class="text-rose-400">${data.detail || 'CSV Error'}</div>`;
+        } else {
+          let html = `<div class="font-semibold text-emerald-400">Processed ${data.total_rows} rows (${data.succeeded} ok, ${data.failed} failed)</div>`;
+          data.results.forEach(r => {
+            if (r.ok) {
+              html += `<div class="text-slate-300">Row ${r.row}: ${r.status}${r.is_duplicate ? ' (duplicate)' : ''}</div>`;
+            } else {
+              html += `<div class="text-rose-400">Row ${r.row}: ${r.error}</div>`;
+            }
+          });
+          box.innerHTML = html;
+          await fetchLeads();
+        }
+      } catch (err) {
+        box.innerHTML = '<div class="text-rose-400">CSV upload failed.</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Process CSV Batch';
+      }
+    }
+
+    function setFilter(status) {
+      currentFilter = status;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+      fetchLeads();
+    }
+
+    function statusBadge(status) {
+      const styles = {
+        AUTO_QUALIFIED: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+        APPROVED: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+        NEEDS_REVIEW: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+        REJECTED: 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+      };
+      return `<span class="px-2 py-0.5 text-xs font-semibold rounded ${styles[status] || 'bg-slate-700'}">${status}</span>`;
+    }
+
+    async function fetchLeads() {
+      const res = await fetch(`/api/leads?status=${currentFilter}`);
+      allLeads = await res.json();
+      const tbody = document.getElementById('leadsTableBody');
+
+      if (!allLeads.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No leads in this view yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = allLeads.map(lead => {
+        const ext = lead.extracted || {};
+        const enr = lead.enrichment || {};
+        const contact = ext.contact_name || ext.email || '<span class="text-slate-500 italic">Unknown sender</span>';
+        const company = ext.company_name || ext.company_domain || '';
+        const mxTag = enr.domain_valid ? (enr.is_free_email ? 'Free Email' : 'MX Valid') : 'No MX';
+        const webTag = enr.website_live ? `Web ${enr.website_status_code}` : 'No Web';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition cursor-pointer" onclick="openModal('${lead.id}')">
+            <td class="px-4 py-3 whitespace-nowrap">${statusBadge(lead.status)}</td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-white">${contact}</div>
+              <div class="text-xs text-slate-400">${company} • <span class="uppercase">${lead.source}</span></div>
+            </td>
+            <td class="px-4 py-3">
+              <span class="text-xs font-semibold text-indigo-300">${ext.intent || 'UNKNOWN'}</span>
+              <span class="text-xs text-slate-400 ml-1">(${ext.urgency || 'LOW'})</span>
+              <div class="text-xs text-slate-400 truncate max-w-xs">${ext.summary || ''}</div>
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${mxTag}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 ml-1">${webTag}</span>
+            </td>
+            <td class="px-4 py-3 text-xs font-mono">${((ext.confidence_score || 0) * 100).toFixed(0)}%</td>
+            <td class="px-4 py-3 text-xs font-mono text-slate-400">${lead.webhook_status || '—'}</td>
+            <td class="px-4 py-3 text-right">
+              <button class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-indigo-600 text-white rounded transition">Inspect</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModal(id) {
+      const lead = allLeads.find(l => l.id === id);
+      if (!lead) return;
+      activeLeadId = id;
+
+      const ext = lead.extracted || {};
+      document.getElementById('modalStatusBadge').outerHTML = `<span id="modalStatusBadge">${statusBadge(lead.status)}</span>`;
+      document.getElementById('modalLeadId').textContent = `ID: ${lead.id}`;
+      document.getElementById('modalRoutingReason').textContent = lead.routing_reason;
+      document.getElementById('modalRawText').textContent = lead.raw_text;
+
+      document.getElementById('editContactName').value = ext.contact_name || '';
+      document.getElementById('editEmail').value = ext.email || '';
+      document.getElementById('editCompanyName').value = ext.company_name || '';
+      document.getElementById('editCompanyDomain').value = ext.company_domain || '';
+      document.getElementById('editIntent').value = ext.intent || 'UNKNOWN';
+      document.getElementById('editUrgency').value = ext.urgency || 'LOW';
+      document.getElementById('editBudget').value = ext.budget || '';
+      document.getElementById('editSummary').value = ext.summary || '';
+
+      document.getElementById('modalEnrichmentJson').textContent = JSON.stringify(lead.enrichment, null, 2);
+      document.getElementById('modalWebhookStatus').textContent = `Status: ${lead.webhook_status || 'Not sent'}`;
+      document.getElementById('modalWebhookResp').textContent = lead.webhook_response || '';
+
+      const traceHtml = (lead.audit_trace || []).map(t => `
+        <div class="border-l-2 border-indigo-500 pl-2.5 py-0.5">
+          <span class="text-indigo-300 font-semibold">[${t.step}]</span>
+          <span class="text-slate-500">${t.timestamp}</span>
+          <div class="text-slate-300">${t.detail}</div>
+        </div>
+      `).join('');
+      document.getElementById('modalAuditTrace').innerHTML = traceHtml;
+
+      document.getElementById('leadModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('leadModal').classList.add('hidden');
+      activeLeadId = null;
+    }
+
+    async function submitReview(action) {
+      if (!activeLeadId) return;
+      const payload = {
+        contact_name: document.getElementById('editContactName').value || null,
+        email: document.getElementById('editEmail').value || null,
+        company_name: document.getElementById('editCompanyName').value || null,
+        company_domain: document.getElementById('editCompanyDomain').value || null,
+        intent: document.getElementById('editIntent').value,
+        urgency: document.getElementById('editUrgency').value,
+        budget: document.getElementById('editBudget').value || null,
+        summary: document.getElementById('editSummary').value,
+        action: action
+      };
+
+      await fetch(`/api/leads/${activeLeadId}/review`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      closeModal();
+      await fetchLeads();
+    }
+
+    async function retryWebhook() {
+      if (!activeLeadId) return;
+      const res = await fetch(`/api/leads/${activeLeadId}/retry-webhook`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || 'Retry failed');
+        return;
+      }
+      await fetchLeads();
+      openModal(activeLeadId);
+    }
+
+    function exportCsv() {
+      window.location.href = `/api/leads/export/csv?status=${currentFilter}`;
+    }
+
+    loadWebhookSetting();
+    fetchLeads();
+  </script>
+</body>
+</html>
