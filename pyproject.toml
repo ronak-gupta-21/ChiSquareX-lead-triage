@@ -4,15 +4,15 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi",
-  "uvicorn",
+  "uvicorn[standard]",
+  "pydantic",
   "sqlalchemy",
   "psycopg[binary]",
-  "pydantic",
-  "email-validator",
+  "google-genai",
   "dnspython",
   "httpx",
-  "google-genai",
-  "python-dotenv",
-  "jinja2",
+  "beautifulsoup4",
   "python-multipart",
+  "jinja2",
+  "python-dotenv",
 ]
