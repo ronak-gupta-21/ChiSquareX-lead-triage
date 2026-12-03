@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChiSquareX — Messy Lead Intake & Triage Pipeline</title>
   <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>body{font-family:Inter,system-ui,sans-serif;font-feature-settings:"cv02","cv03","cv04","cv11"}code,(pre,.font-mono{font-family:"JetBrains Mono",monospace}</style></head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans">
 
   <!-- Top Navbar -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+  <header class="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">FDE PIPELINE</span>
+          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-zinc-900 text-zinc-300 border border-zinc-700 font-mono">FDE PIPELINE</span>
           <h1 class="text-xl font-bold tracking-tight text-white">Lead Intake & Triage Engine</h1>
         </div>
-        <p class="text-xs text-slate-400 mt-0.5">LLM Extraction • Live DNS/HTTP Enrichment • Deterministic Routing • Webhook Delivery</p>
+        <p class="text-xs text-zinc-400 mt-0.5">LLM Extraction • Live DNS/HTTP Enrichment • Deterministic Routing • Webhook Delivery</p>
       </div>
 
       <!-- Configurable Outbound Webhook -->
@@ -25,11 +25,11 @@
           id="webhookUrlInput"
           type="url"
           placeholder="Outbound Webhook URL (e.g. https://webhook.site/...)"
-          class="w-72 sm:w-80 px-3 py-1.5 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+          class="w-72 sm:w-80 px-3 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-zinc-400"
         />
         <button
           onclick="saveWebhookUrl()"
-          class="px-3 py-1.5 text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition"
+          class="px-3 py-1.5 text-sm font-medium bg-zinc-100 hover:bg-white text-zinc-950 font-medium rounded transition"
         >
           Save URL
         </button>
@@ -43,7 +43,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
       <!-- Single Lead Form (2 cols) -->
-      <section class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <section class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-md p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-semibold text-white">1. Single-Lead Ingestion</h2>
           <div class="flex flex-wrap gap-1.5">
@@ -62,8 +62,8 @@
         <form id="singleLeadForm" onsubmit="submitSingleLead(event)" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Channel Source</label>
-              <select id="leadSource" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-indigo-500">
+              <label class="block text-xs text-zinc-400 mb-1">Channel Source</label>
+              <select id="leadSource" class="w-full px-3 py-2 text-sm bg-zinc-800 border border-zinc-700 rounded text-white focus:outline-none focus:border-zinc-400">
                 <option value="email">email</option>
                 <option value="form">form</option>
                 <option value="dm">dm</option>
@@ -71,19 +71,19 @@
               </select>
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs text-slate-400 mb-1">Optional External ID</label>
-              <input id="leadExternalId" type="text" placeholder="e.g. CRM-1042" class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              <label class="block text-xs text-zinc-400 mb-1">Optional External ID</label>
+              <input id="leadExternalId" type="text" placeholder="e.g. CRM-1042" class="w-full px-3 py-2 text-sm bg-zinc-800 border border-zinc-700 rounded text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Unstructured Lead Message (raw_text)</label>
-            <textarea id="leadRawText" rows="3" required placeholder="Paste messy email, DM, contact form submission, or call transcript..." class="w-full px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+            <label class="block text-xs text-zinc-400 mb-1">Unstructured Lead Message (raw_text)</label>
+            <textarea id="leadRawText" rows="3" required placeholder="Paste messy email, DM, contact form submission, or call transcript..." class="w-full px-3 py-2 text-sm bg-zinc-800 border border-zinc-700 rounded text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400"></textarea>
           </div>
 
           <div class="flex items-center justify-between">
-            <span id="singleStatusMsg" class="text-xs text-slate-400"></span>
-            <button id="singleSubmitBtn" type="submit" class="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg transition">
+            <span id="singleStatusMsg" class="text-xs text-zinc-400"></span>
+            <button id="singleSubmitBtn" type="submit" class="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded transition">
               Ingest & Triage Lead
             </button>
           </div>
@@ -91,40 +91,40 @@
       </section>
 
       <!-- Bulk CSV Upload (1 col) -->
-      <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+      <section class="bg-zinc-900 border border-zinc-800 rounded-md p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-2">
           <h2 class="text-base font-semibold text-white">2. Bulk CSV Upload</h2>
-          <p class="text-xs text-slate-400">
-            Required headers: <code class="text-indigo-300">source, raw_text</code> (optional: <code class="text-indigo-300">external_id</code>). Processed with rate-limited concurrency (max 3 workers).
+          <p class="text-xs text-zinc-400">
+            Required headers: <code class="text-zinc-200">source, raw_text</code> (optional: <code class="text-zinc-200">external_id</code>). Processed with rate-limited concurrency (max 3 workers).
           </p>
-          <input id="csvFileInput" type="file" accept=".csv" class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-indigo-300 hover:file:bg-slate-700 cursor-pointer pt-2" />
+          <input id="csvFileInput" type="file" accept=".csv" class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700 cursor-pointer pt-2" />
         </div>
 
-        <div id="csvResultBox" class="hidden text-xs bg-slate-950 border border-slate-800 rounded-lg p-3 max-h-32 overflow-y-auto space-y-1"></div>
+        <div id="csvResultBox" class="hidden text-xs bg-zinc-950 border border-zinc-800 rounded p-3 max-h-32 overflow-y-auto space-y-1"></div>
 
-        <button id="csvUploadBtn" onclick="uploadCsv()" class="w-full py-2 text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg transition">
+        <button id="csvUploadBtn" onclick="uploadCsv()" class="w-full py-2 text-sm font-medium bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white rounded transition">
           Process CSV Batch
         </button>
       </section>
     </div>
 
     <!-- Triage Queue Table -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-      <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <section class="bg-zinc-900 border border-zinc-800 rounded-md overflow-hidden">
+      <div class="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <!-- Filter Tabs -->
         <div class="flex flex-wrap gap-1.5" id="filterTabs">
-          <button onclick="setFilter('ALL')" data-status="ALL" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white">All</button>
-          <button onclick="setFilter('AUTO_QUALIFIED')" data-status="AUTO_QUALIFIED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Auto-Qualified</button>
-          <button onclick="setFilter('NEEDS_REVIEW')" data-status="NEEDS_REVIEW" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Needs Review</button>
-          <button onclick="setFilter('APPROVED')" data-status="APPROVED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Approved</button>
-          <button onclick="setFilter('REJECTED')" data-status="REJECTED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Rejected</button>
+          <button onclick="setFilter('ALL')" data-status="ALL" class="filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-100 text-zinc-950">All</button>
+          <button onclick="setFilter('AUTO_QUALIFIED')" data-status="AUTO_QUALIFIED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Auto-Qualified</button>
+          <button onclick="setFilter('NEEDS_REVIEW')" data-status="NEEDS_REVIEW" class="filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Needs Review</button>
+          <button onclick="setFilter('APPROVED')" data-status="APPROVED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Approved</button>
+          <button onclick="setFilter('REJECTED')" data-status="REJECTED" class="filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Rejected</button>
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="fetchLeads()" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700">
+          <button onclick="fetchLeads()" class="px-3 py-1.5 text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded border border-zinc-700">
             Refresh
           </button>
-          <button onclick="exportCsv()" class="px-3 py-1.5 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg">
+          <button onclick="exportCsv()" class="px-3 py-1.5 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded">
             Export CSV
           </button>
         </div>
@@ -132,7 +132,7 @@
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+          <thead class="bg-zinc-950/60 text-xs uppercase text-zinc-400 border-b border-zinc-800">
             <tr>
               <th class="px-4 py-3">Status</th>
               <th class="px-4 py-3">Contact / Company</th>
@@ -143,8 +143,8 @@
               <th class="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="leadsTableBody" class="divide-y divide-slate-800">
-            <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Loading leads...</td></tr>
+          <tbody id="leadsTableBody" class="divide-y divide-zinc-800">
+            <tr><td colspan="7" class="px-4 py-8 text-center text-zinc-500">Loading leads...</td></tr>
           </tbody>
         </table>
       </div>
@@ -153,48 +153,48 @@
 
   <!-- Audit Trace & Human Review Modal -->
   <div id="leadModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
-      <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between border-b border-zinc-800 pb-4">
         <div>
           <div class="flex items-center gap-2">
             <span id="modalStatusBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded"></span>
-            <span id="modalLeadId" class="text-xs text-slate-400 font-mono"></span>
+            <span id="modalLeadId" class="text-xs text-zinc-400 font-mono"></span>
           </div>
-          <p id="modalRoutingReason" class="text-sm text-slate-300 mt-1.5"></p>
+          <p id="modalRoutingReason" class="text-sm text-zinc-300 mt-1.5"></p>
         </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <button onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
 
       <!-- Raw Input -->
       <div>
-        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Raw Unstructured Input</h3>
-        <pre id="modalRawText" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 whitespace-pre-wrap font-mono"></pre>
+        <h3 class="text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1">Raw Unstructured Input</h3>
+        <pre id="modalRawText" class="bg-zinc-950 border border-zinc-800 rounded p-3 text-xs text-zinc-200 whitespace-pre-wrap font-mono"></pre>
       </div>
 
       <!-- Editable Extracted Fields -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="space-y-3 bg-slate-950/60 border border-slate-800 p-4 rounded-xl">
-          <h3 class="text-xs uppercase tracking-wider text-indigo-400 font-semibold">Extracted Fields (Editable for Review)</h3>
+        <div class="space-y-3 bg-zinc-950/60 border border-zinc-800 p-4 rounded-md">
+          <h3 class="text-xs uppercase tracking-wider text-zinc-300 font-semibold">Extracted Fields (Editable for Review)</h3>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div>
-              <label class="text-slate-400">Contact Name</label>
-              <input id="editContactName" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+              <label class="text-zinc-400">Contact Name</label>
+              <input id="editContactName" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white" />
             </div>
             <div>
-              <label class="text-slate-400">Email</label>
-              <input id="editEmail" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+              <label class="text-zinc-400">Email</label>
+              <input id="editEmail" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white" />
             </div>
             <div>
-              <label class="text-slate-400">Company Name</label>
-              <input id="editCompanyName" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+              <label class="text-zinc-400">Company Name</label>
+              <input id="editCompanyName" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white" />
             </div>
             <div>
-              <label class="text-slate-400">Company Domain</label>
-              <input id="editCompanyDomain" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+              <label class="text-zinc-400">Company Domain</label>
+              <input id="editCompanyDomain" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white" />
             </div>
             <div>
-              <label class="text-slate-400">Intent</label>
-              <select id="editIntent" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white">
+              <label class="text-zinc-400">Intent</label>
+              <select id="editIntent" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white">
                 <option value="SALES">SALES</option>
                 <option value="PARTNERSHIP">PARTNERSHIP</option>
                 <option value="SUPPORT">SUPPORT</option>
@@ -203,28 +203,28 @@
               </select>
             </div>
             <div>
-              <label class="text-slate-400">Urgency</label>
-              <select id="editUrgency" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white">
+              <label class="text-zinc-400">Urgency</label>
+              <select id="editUrgency" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white">
                 <option value="HIGH">HIGH</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="LOW">LOW</option>
               </select>
             </div>
             <div class="col-span-2">
-              <label class="text-slate-400">Budget</label>
-              <input id="editBudget" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white" />
+              <label class="text-zinc-400">Budget</label>
+              <input id="editBudget" type="text" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white" />
             </div>
             <div class="col-span-2">
-              <label class="text-slate-400">Summary</label>
-              <textarea id="editSummary" rows="2" class="mt-1 w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-white"></textarea>
+              <label class="text-zinc-400">Summary</label>
+              <textarea id="editSummary" rows="2" class="mt-1 w-full px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded text-white"></textarea>
             </div>
           </div>
 
           <div class="flex items-center gap-2 pt-2">
-            <button onclick="submitReview('APPROVE')" class="flex-1 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg">
+            <button onclick="submitReview('APPROVE')" class="flex-1 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded">
               Approve & Send Webhook
             </button>
-            <button onclick="submitReview('REJECT')" class="flex-1 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white rounded-lg">
+            <button onclick="submitReview('REJECT')" class="flex-1 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white rounded">
               Reject Lead
             </button>
           </div>
@@ -232,28 +232,28 @@
 
         <!-- Live Enrichment + Outbound Webhook + Execution Trace -->
         <div class="space-y-3">
-          <div class="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
+          <div class="bg-zinc-950/60 border border-zinc-800 p-4 rounded-md space-y-2">
             <h3 class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Live External Enrichment</h3>
-            <pre id="modalEnrichmentJson" class="text-xs text-slate-300 font-mono whitespace-pre-wrap overflow-x-auto"></pre>
+            <pre id="modalEnrichmentJson" class="text-xs text-zinc-300 font-mono whitespace-pre-wrap overflow-x-auto"></pre>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
+          <div class="bg-zinc-950/60 border border-zinc-800 p-4 rounded-md space-y-2">
             <div class="flex items-center justify-between">
               <h3 class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Outbound Webhook Delivery</h3>
-              <button onclick="retryWebhook()" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-white">
+              <button onclick="retryWebhook()" class="px-2.5 py-1 text-xs bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded text-white">
                 Retry Webhook
               </button>
             </div>
-            <p id="modalWebhookStatus" class="text-xs font-mono text-slate-200"></p>
-            <pre id="modalWebhookResp" class="text-xs text-slate-400 font-mono whitespace-pre-wrap max-h-20 overflow-y-auto"></pre>
+            <p id="modalWebhookStatus" class="text-xs font-mono text-zinc-200"></p>
+            <pre id="modalWebhookResp" class="text-xs text-zinc-400 font-mono whitespace-pre-wrap max-h-20 overflow-y-auto"></pre>
           </div>
         </div>
       </div>
 
       <!-- Execution Audit Log -->
       <div>
-        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Pipeline Execution Audit Trace</h3>
-        <div id="modalAuditTrace" class="space-y-1.5 text-xs font-mono bg-slate-950 border border-slate-800 rounded-xl p-3"></div>
+        <h3 class="text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">Pipeline Execution Audit Trace</h3>
+        <div id="modalAuditTrace" class="space-y-1.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-md p-3"></div>
       </div>
     </div>
   </div>
@@ -343,7 +343,7 @@
       btn.disabled = true;
       btn.textContent = 'Processing CSV...';
       box.classList.remove('hidden');
-      box.innerHTML = '<div class="text-slate-400">Uploading and running rate-limited pipeline...</div>';
+      box.innerHTML = '<div class="text-zinc-400">Uploading and running rate-limited pipeline...</div>';
 
       const formData = new FormData();
       formData.append('file', fileInput.files[0]);
@@ -357,7 +357,7 @@
           let html = `<div class="font-semibold text-emerald-400">Processed ${data.total_rows} rows (${data.succeeded} ok, ${data.failed} failed)</div>`;
           data.results.forEach(r => {
             if (r.ok) {
-              html += `<div class="text-slate-300">Row ${r.row}: ${r.status}${r.is_duplicate ? ' (duplicate)' : ''}</div>`;
+              html += `<div class="text-zinc-300">Row ${r.row}: ${r.status}${r.is_duplicate ? ' (duplicate)' : ''}</div>`;
             } else {
               html += `<div class="text-rose-400">Row ${r.row}: ${r.error}</div>`;
             }
@@ -377,9 +377,9 @@
       currentFilter = status;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         if (btn.dataset.status === status) {
-          btn.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white';
+          btn.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-100 text-zinc-950';
         } else {
-          btn.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700';
+          btn.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700';
         }
       });
       fetchLeads();
@@ -392,7 +392,7 @@
         NEEDS_REVIEW: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
         REJECTED: 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
       };
-      return `<span class="px-2 py-0.5 text-xs font-semibold rounded ${styles[status] || 'bg-slate-700'}">${status}</span>`;
+      return `<span class="px-2 py-0.5 text-xs font-semibold rounded ${styles[status] || 'bg-zinc-700'}">${status}</span>`;
     }
 
     async function fetchLeads() {
@@ -401,38 +401,38 @@
       const tbody = document.getElementById('leadsTableBody');
 
       if (!allLeads.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No leads in this view yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-zinc-500">No leads in this view yet.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = allLeads.map(lead => {
         const ext = lead.extracted || {};
         const enr = lead.enrichment || {};
-        const contact = ext.contact_name || ext.email || '<span class="text-slate-500 italic">Unknown sender</span>';
+        const contact = ext.contact_name || ext.email || '<span class="text-zinc-500 italic">Unknown sender</span>';
         const company = ext.company_name || ext.company_domain || '';
         const mxTag = enr.domain_valid ? (enr.is_free_email ? 'Free Email' : 'MX Valid') : 'No MX';
         const webTag = enr.website_live ? `Web ${enr.website_status_code}` : 'No Web';
 
         return `
-          <tr class="hover:bg-slate-800/40 transition cursor-pointer" onclick="openModal('${lead.id}')">
+          <tr class="hover:bg-zinc-800/40 transition cursor-pointer" onclick="openModal('${lead.id}')">
             <td class="px-4 py-3 whitespace-nowrap">${statusBadge(lead.status)}</td>
             <td class="px-4 py-3">
               <div class="font-medium text-white">${contact}</div>
-              <div class="text-xs text-slate-400">${company} • <span class="uppercase">${lead.source}</span></div>
+              <div class="text-xs text-zinc-400">${company} • <span class="uppercase">${lead.source}</span></div>
             </td>
             <td class="px-4 py-3">
-              <span class="text-xs font-semibold text-indigo-300">${ext.intent || 'UNKNOWN'}</span>
-              <span class="text-xs text-slate-400 ml-1">(${ext.urgency || 'LOW'})</span>
-              <div class="text-xs text-slate-400 truncate max-w-xs">${ext.summary || ''}</div>
+              <span class="text-xs font-semibold text-zinc-200">${ext.intent || 'UNKNOWN'}</span>
+              <span class="text-xs text-zinc-400 ml-1">(${ext.urgency || 'LOW'})</span>
+              <div class="text-xs text-zinc-400 truncate max-w-xs">${ext.summary || ''}</div>
             </td>
             <td class="px-4 py-3 text-xs">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${mxTag}</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 ml-1">${webTag}</span>
+              <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">${mxTag}</span>
+              <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 ml-1">${webTag}</span>
             </td>
             <td class="px-4 py-3 text-xs font-mono">${((ext.confidence_score || 0) * 100).toFixed(0)}%</td>
-            <td class="px-4 py-3 text-xs font-mono text-slate-400">${lead.webhook_status || '—'}</td>
+            <td class="px-4 py-3 text-xs font-mono text-zinc-400">${lead.webhook_status || '—'}</td>
             <td class="px-4 py-3 text-right">
-              <button class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-indigo-600 text-white rounded transition">Inspect</button>
+              <button class="px-2.5 py-1 text-xs bg-zinc-800 hover:bg-zinc-100 text-zinc-950 rounded transition">Inspect</button>
             </td>
           </tr>
         `;
@@ -464,10 +464,10 @@
       document.getElementById('modalWebhookResp').textContent = lead.webhook_response || '';
 
       const traceHtml = (lead.audit_trace || []).map(t => `
-        <div class="border-l-2 border-indigo-500 pl-2.5 py-0.5">
-          <span class="text-indigo-300 font-semibold">[${t.step}]</span>
-          <span class="text-slate-500">${t.timestamp}</span>
-          <div class="text-slate-300">${t.detail}</div>
+        <div class="border-l-2 border-zinc-500 pl-2.5 py-0.5">
+          <span class="text-zinc-200 font-semibold">[${t.step}]</span>
+          <span class="text-zinc-500">${t.timestamp}</span>
+          <div class="text-zinc-300">${t.detail}</div>
         </div>
       `).join('');
       document.getElementById('modalAuditTrace').innerHTML = traceHtml;
