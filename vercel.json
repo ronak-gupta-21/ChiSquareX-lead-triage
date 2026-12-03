@@ -8,7 +8,7 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/python/$1"
+      "destination": "/python?__path=$1"
     }
   ]
 }
